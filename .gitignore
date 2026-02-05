@@ -1,0 +1,5 @@
+.env
+venv/
+__pycache__/
+Artifacts/final_implementation.py
+Artifacts/test_suite.py
