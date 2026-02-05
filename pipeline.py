@@ -33,16 +33,20 @@ def fill_implementation(skeleton_code):
     system_instruction = """
     You are an AI Implementation Engine for a Formal Methods pipeline.
     
-    INPUT:
-    You will receive a Python file that serves as a rigid specification.
-    It contains Class definitions and Method signatures that MUST NOT change.
-    It contains DOCSTRINGS describing strict Pre-conditions and Post-conditions.
-    
+    INPUT CONTEXT:
+    1. You will receive a Python 'skeleton' file.
+    2. It uses a "StateStore" pattern (Load -> Modify -> Store).
+    3. It replies on two helper functions to import a State Model (from `model.py`) and a Store (from `state_store.py`). 
+    4. The Docstrings use FORMAL MATHEMATICAL NOTATION (e.g., state'.items, ∃, ∈).
+
     YOUR TASK:
     1. Read the Docstrings as absolute truth.
-    2. Replace 'pass' and 'TODO' with working Python logic.
-    3. Do NOT add new methods. Do NOT change class names.
-    4. Ensure your implementation satisfies the specific Post-conditions listed.
+    2. **Analyze Imports:** Look at the top of the skeleton to identify the Class Name of the State (e.g., `TrashState`, `AccountState`, etc.).
+    3. Implement the working logic where 'TODO' or 'pass' are present.
+    4. You MUST use the `state` object that is already loaded in the skeleton (e.g., `state.items.append(...)`).
+    5. You MUST ensure the modified state is saved via `stateStore.store(state)`. Modify the fields strictly according to the Post-Condition math.
+    5. Return the COMPLETE, valid Python file including all original imports.
+    6. Do not wrap output in Markdown (no ```python blocks).
     
     OUTPUT:
     Return ONLY the executable Python code. Do not wrap in markdown blocks like ```python.
@@ -87,23 +91,48 @@ if __name__ == "__main__":
         print("Run 'python Artifacts/final_implementation.py' to test the generated logic.")
         
         print("\n🔗 Triggering Test Generation...")
-        subprocess.run(["python", "generate_tests.py"])
+        subprocess.run([sys.executable, "generate_tests.py"], check=True)
     
-        # --- NEW: Run the Tests ---
-        print("\n🚀 Running Tests...")
+        # 3. Run Verification (Unittest)
+        print("\n🚀 Running Verification Loop...")
         try:
-            # We need to make sure Artifacts is in the python path
+            # We add 'Artifacts' to PYTHONPATH so 'import model' works inside the tests
+            artifacts_dir = os.path.join(os.getcwd(), "Artifacts")
+            env = os.environ.copy()
+            env["PYTHONPATH"] = artifacts_dir + os.pathsep + env.get("PYTHONPATH", "")
+
+            # Run unittest specifically on the generated suite
+            # We use 'Artifacts/test_suite.py' as the target
             result = subprocess.run(
-                ["pytest", "Artifacts/test_suite.py"], 
-                check=False, # Don't crash script if tests fail
-                env={**os.environ, "PYTHONPATH": os.getcwd()} 
+                [sys.executable, "-m", "unittest", "Artifacts/test_suite.py"], 
+                check=False, 
+                env=env,
+                capture_output=False # Let it print to console directly
             )
+            
             if result.returncode == 0:
-                print("\n🟢 VERIFICATION PASSED: Code matches Spec.")
+                print("\n🟢 VERIFICATION PASSED: Implementation meets Formal Specs.")
             else:
                 print("\n🔴 VERIFICATION FAILED: Logic does not meet Spec.")
-        except FileNotFoundError:
-            print("❌ Error: 'pytest' not installed. Run 'pip install pytest'.")
+        except Exception as e:
+            print(f"❌ Execution Error: {e}")        
+        # subprocess.run(["python", "generate_tests.py"])
+    
+        # # --- NEW: Run the Tests ---
+        # print("\n🚀 Running Tests...")
+        # try:
+        #     # We need to make sure Artifacts is in the python path
+        #     result = subprocess.run(
+        #         ["pytest", "Artifacts/test_suite.py"], 
+        #         check=False, # Don't crash script if tests fail
+        #         env={**os.environ, "PYTHONPATH": os.getcwd()} 
+        #     )
+        #     if result.returncode == 0:
+        #         print("\n🟢 VERIFICATION PASSED: Code matches Spec.")
+        #     else:
+        #         print("\n🔴 VERIFICATION FAILED: Logic does not meet Spec.")
+        # except FileNotFoundError:
+        #     print("❌ Error: 'pytest' not installed. Run 'pip install pytest'.")
         
     except Exception as e:
         print(f"❌ API Error: {e}")
