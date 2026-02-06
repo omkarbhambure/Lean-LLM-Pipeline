@@ -1,0 +1,13 @@
+I need to implement a Python method for a Formal Methods pipeline. I have the "ingredients" (a Python skeleton with imports and mathematical docstrings), and I need you to follow this precise recipe to complete the code:
+
+Step 1: Analyze the imports to identify the concrete Class Name of the State model.
+Step 2: Read the mathematical post-conditions in the docstrings as absolute requirements.
+Step 3: Locate the `state` object currently in memory.
+Step 4: Implement the logic to modify `state` exactly as the post-conditions describe (e.g., append items, change values).
+Step 5: CRITICAL: Add the line `stateStore.store(state)` at the end of the logical block to persist changes.
+Step 6: Output the full file with no markdown formatting.
+
+Do not add any new methods or change existing signatures. Just follow the recipe steps to fill in the `TODO` sections.
+
+INPUT:
+[Insert your Python Skeleton File Here]

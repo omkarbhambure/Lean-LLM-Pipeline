@@ -1,0 +1,15 @@
+From now on, I will provide you with Python code skeletons that use a specific Formal Mathematical Notation in their docstrings. I want you to translate this notation into executable Python logic using the following semantic mapping:
+
+1. When the docstring says "state'", it refers to the `state` object AFTER modification but BEFORE `stateStore.store(state)` is called.
+2. When the docstring uses set notation like "x ∈ state.items", it translates to a Python membership check or iteration over `state.items`.
+3. When the docstring implies a state transition (e.g., "state' = state ∪ {x}"), it translates to calling the appropriate list/set method (e.g., `state.items.append(x)`) followed immediately by `stateStore.store(state)`.
+
+Your goal is to act as a compiler that translates these formal post-conditions into the missing Python implementation code.
+
+INPUT:
+[Insert your Python Skeleton File Here]
+
+OUTPUT instructions:
+- Identify the State Class name from the imports.
+- Replace `pass`/`TODO` with logic derived strictly from the mapping above.
+- Return ONLY the executable Python code.

@@ -1,0 +1,29 @@
+I need you to generate a rigorous `unittest` suite for a High-Assurance System. To ensure correctness, you must follow this exact 5-step recipe:
+
+**Step 1: Context Extraction**
+Read the `SPECIFICATION` and `MODEL` inputs. Identify the `State` class name (e.g., `TrashState`) and the list of functions to test.
+
+**Step 2: Environment Setup**
+Begin the output file with these specific imports:
+- `import unittest`
+- `from unittest.mock import patch`
+- `from model import [StateClassName]`
+- `from final_implementation import *`
+
+**Step 3: Test Harness Construction**
+Create a `Test[SystemName]` class inheriting from `unittest.TestCase`.
+
+**Step 4: Logic Implementation (Loop for each function)**
+For every function in the specification:
+A. Create a method `test_[function_name]`.
+B. Decorate it with `@patch("final_implementation.StateStore")`.
+C. Instantiate a `mock_store` and set its `.load.return_value` to a valid `[StateClassName]` instance reflecting the docstring's Pre-condition.
+D. Call the function with arguments matching the test case.
+E. Assert that `mock_store.store` was called with a new `[StateClassName]` instance that matches the docstring's Post-condition.
+
+**Step 5: Validation**
+Ensure strict object equality is used for assertions (do not use partial matching).
+
+**Input Data:**
+[INSERT SPECIFICATION SKELETON HERE]
+[INSERT MODEL CODE HERE]

@@ -1,30 +1,17 @@
-# Artifacts/skeleton.py
-from typing import List, Tuple, Optional
-from state_store import StateStore 
-from model import TrashState 
+from typing import Optional
+from state_store import StateStore
+from model import AuthState
 
-def delete_item(item_name: str) -> None:
+def register(username: str, password: str) -> bool:
     """
-    Action: Delete
-    emits: []
+    Action: Register a new user.
     
     pre: True
-    post: state'.items = [item_name] + state.items
-    """
-    stateStore = StateStore()
-    state = stateStore.load()
     
-    # TODO: Implement.
-    
-    stateStore.store(state)
-
-def restore_item(item_name: str) -> bool:
-    """
-    Action: Restore
-    emits: []
-    
-    pre: True
-    post: (item_name ∈ state.items ∧ state'.items = state.items.remove_first(item_name) ∧ result = True) ∨ (item_name ∉ state.items ∧ state'.items = state.items ∧ result = False)
+    post: 
+      (username ∉ state.users.keys ∧ state'.users = state.users ∪ {(username, password)} ∧ result = True)
+      ∨ 
+      (username ∈ state.users.keys ∧ state'.users = state.users ∧ result = False)
     """
     stateStore = StateStore()
     state = stateStore.load()
@@ -33,13 +20,33 @@ def restore_item(item_name: str) -> bool:
     # TODO: Return result.
     pass
 
-def empty_trash() -> None:
+def login(username: str, password: str) -> bool:
     """
-    Action: Empty
-    emits: []
+    Action: Authenticate and create a session.
     
     pre: True
-    post: state'.items = []
+    
+    post:
+      (state.users[username] == password ∧ state'.active_sessions = state.active_sessions ∪ {username} ∧ result = True)
+      ∨
+      (state.users[username] != password ∧ state'.active_sessions = state.active_sessions ∧ result = False)
+      ∨
+      (username ∉ state.users ∧ state'.active_sessions = state.active_sessions ∧ result = False)
+    """
+    stateStore = StateStore()
+    state = stateStore.load()
+    
+    # TODO: Implement.
+    # TODO: Return result.
+    pass
+
+def logout(username: str) -> None:
+    """
+    Action: Destroy session.
+    
+    pre: True
+    
+    post: state'.active_sessions = state.active_sessions \ {username}
     """
     stateStore = StateStore()
     state = stateStore.load()
@@ -47,3 +54,18 @@ def empty_trash() -> None:
     # TODO: Implement.
     
     stateStore.store(state)
+
+def is_authenticated(username: str) -> bool:
+    """
+    Action: Check if session exists.
+    
+    pre: True
+    
+    post: result = (username ∈ state.active_sessions)
+    """
+    stateStore = StateStore()
+    state = stateStore.load()
+    
+    # TODO: Implement.
+    # TODO: Return result.
+    pass

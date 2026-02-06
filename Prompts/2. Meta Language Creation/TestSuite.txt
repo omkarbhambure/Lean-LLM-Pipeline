@@ -1,0 +1,19 @@
+I am providing you with a SPECIFICATION (skeleton code) and a MODEL (data class). I want you to generate a Python `unittest` suite by strictly translating the docstring notation into test logic using the following semantic rules:
+
+1.  **"Pre-condition" Semantics**: Any statement describing the state *before* an action translates directly to the `MockStateStore.load.return_value` setup.
+2.  **"Post-condition" Semantics**: Any statement describing `state'` (the modified state) translates directly to the `expected_state` object used in `MockStateStore.store.assert_called_with(expected_state)`.
+3.  **"Action" Semantics**: The function signature in the skeleton translates to the actual function call in the test body.
+
+**Translation Example:**
+*   If Docstring says: `Pre: items = [A]`, `Action: delete(A)`, `Post: items = []`
+*   You Write: 
+    *   `mock_store.load.return_value = State(items=["A"])`
+    *   `delete("A")`
+    *   `mock_store.store.assert_called_with(State(items=[]))`
+
+**Input Data:**
+[INSERT SPECIFICATION SKELETON HERE]
+[INSERT MODEL CODE HERE]
+
+**Task:**
+Generate the full `unittest` file. Identify the Class Name from the Model and apply the translation rules above to verify every post-condition in the Specification.
